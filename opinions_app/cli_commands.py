@@ -1,20 +1,17 @@
 import csv
 
-import click
-
-from . import db
+from . import app, db
 from .models import Opinion
 
 
-@click.command('load_opinions')
+@app.cli.command('load_opinions')
 def load_opinions_command():
-    """Функция загрузки мнений в базу данных."""
+    """Загрузка мнений в базу данных из CSV."""
     with open('opinions.csv', encoding='utf-8') as f:
         reader = csv.DictReader(f)
         counter = 0
         for row in reader:
-            opinion = Opinion(**row)
-            db.session.add(opinion)
-            db.session.commit()
+            db.session.add(Opinion(**row))
             counter += 1
-    click.echo(f'Загружено мнений: {counter}')
+    db.session.commit()
+    print(f'Загружено мнений: {counter}')
